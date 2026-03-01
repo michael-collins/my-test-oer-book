@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Modeling Fundamentals — Getting Started with 3D Animation</title>
+  <style>
+    :root {
+  --color-background: oklch(0.985 0.007 290);
+  --color-foreground: oklch(0.18 0.02 290);
+  --color-card: oklch(0.9784 0.0011 197.1387);
+  --color-card-foreground: oklch(0.1884 0.0128 248.5103);
+  --color-primary: oklch(0.53 0.26 293);
+  --color-primary-foreground: oklch(1.0000 0 0);
+  --color-muted: oklch(0.9222 0.0013 286.3737);
+  --color-muted-foreground: oklch(0.1884 0.0128 248.5103);
+  --color-border: oklch(0.91 0.015 290);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+  --color-background: oklch(0.13 0.005 290);
+  --color-foreground: oklch(0.93 0.005 290);
+  --color-card: oklch(0.2097 0.0080 274.5332);
+  --color-card-foreground: oklch(0.8853 0 0);
+  --color-primary: oklch(0.58 0.24 293);
+  --color-primary-foreground: oklch(1.0000 0 0);
+  --color-muted: oklch(0.2090 0 0);
+  --color-muted-foreground: oklch(0.5637 0.0078 247.9662);
+  --color-border: oklch(0.28 0.015 290);
+      }
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--color-background);
+      color: var(--color-foreground);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      border-right: 1px solid var(--color-border);
+      background: var(--color-card, var(--color-background));
+      padding: 1.5rem 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .sidebar h2 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0 1.25rem;
+      margin-bottom: 1rem;
+      color: var(--color-foreground);
+    }
+    .sidebar a {
+      display: block;
+      padding: 0.35rem 1.25rem;
+      font-size: 0.85rem;
+      color: var(--color-muted-foreground, var(--color-foreground));
+      text-decoration: none;
+      border-left: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .sidebar a:hover,
+    .sidebar a.active {
+      color: var(--color-primary);
+      background: color-mix(in oklch, var(--color-primary) 6%, transparent);
+      border-left-color: var(--color-primary);
+    }
+    .sidebar .section-heading {
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.75rem 1.25rem 0.25rem;
+      color: var(--color-muted-foreground, var(--color-foreground));
+      border-left: none;
+    }
+    .sidebar .section-heading:hover { background: none; border-left: none; }
+    .sidebar .depth-1 { padding-left: 2rem; }
+    .sidebar .depth-2 { padding-left: 2.75rem; }
+    .sidebar .depth-3 { padding-left: 3.5rem; }
+    .content-area { flex: 1; min-width: 0; }
+    .content {
+      max-width: 48rem;
+      margin: 0 auto;
+      padding: 2.5rem 2rem;
+    }
+    .content h1 { font-size: 2rem; font-weight: 700; margin-bottom: 1.5rem; line-height: 1.25; }
+    .content h2 { font-size: 1.5rem; font-weight: 600; margin: 2rem 0 1rem; line-height: 1.3; }
+    .content h3 { font-size: 1.25rem; font-weight: 600; margin: 1.5rem 0 0.75rem; line-height: 1.3; }
+    .content p { margin: 0.75rem 0; }
+    .content a { color: var(--color-primary); text-decoration: underline; text-underline-offset: 2px; }
+    .content ul, .content ol { margin: 0.75rem 0; padding-left: 1.75rem; }
+    .content li { margin: 0.25rem 0; }
+    .content pre {
+      background: color-mix(in oklch, var(--color-foreground) 5%, var(--color-background));
+      border: 1px solid var(--color-border);
+      border-radius: 0.5rem;
+      padding: 1rem;
+      overflow-x: auto;
+      font-size: 0.875rem;
+      line-height: 1.6;
+      margin: 1rem 0;
+    }
+    .content code {
+      font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+      font-size: 0.9em;
+    }
+    .content :not(pre) > code {
+      background: color-mix(in oklch, var(--color-foreground) 6%, var(--color-background));
+      padding: 0.15em 0.35em;
+      border-radius: 0.25rem;
+    }
+    .content img { max-width: 100%; height: auto; border-radius: 0.5rem; margin: 1rem 0; }
+    .content blockquote {
+      border-left: 3px solid var(--color-primary);
+      padding: 0.5rem 1rem;
+      margin: 1rem 0;
+      color: var(--color-muted-foreground, var(--color-foreground));
+    }
+    .content table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+    .content th, .content td { padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); text-align: left; }
+    .content th { font-weight: 600; background: color-mix(in oklch, var(--color-foreground) 3%, var(--color-background)); }
+    .page-nav {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid var(--color-border);
+      padding: 1.5rem 0;
+      margin-top: 3rem;
+    }
+    .nav-link {
+      font-size: 0.9rem;
+      color: var(--color-primary);
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--color-border);
+      border-radius: 0.5rem;
+      transition: background 0.15s;
+    }
+    .nav-link:hover {
+      background: color-mix(in oklch, var(--color-primary) 8%, transparent);
+    }
+
+    /* Frontmatter elements */
+    .header-image {
+      width: 100%;
+      max-height: 400px;
+      object-fit: cover;
+      border-radius: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .cover-image-wrap {
+      border-radius: 0.5rem;
+      overflow: hidden;
+      border: 1px solid var(--color-border);
+      aspect-ratio: 21/9;
+      margin-bottom: 1.5rem;
+      background: color-mix(in oklch, var(--color-foreground) 3%, var(--color-background));
+    }
+    .cover-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+      color: var(--color-muted-foreground, var(--color-foreground));
+      margin-bottom: 1rem;
+    }
+    .meta-author { font-weight: 500; }
+    .meta-date {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.8rem;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 0.15rem 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-difficulty {
+      background: color-mix(in oklch, var(--color-primary) 12%, transparent);
+      border: 1px solid color-mix(in oklch, var(--color-primary) 20%, transparent);
+      color: var(--color-primary);
+    }
+    .badge-license {
+      background: color-mix(in oklch, var(--color-foreground) 6%, var(--color-background));
+      font-weight: 500;
+    }
+    .tags { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      background: color-mix(in oklch, var(--color-foreground) 6%, var(--color-background));
+      border: 1px solid var(--color-border);
+      padding: 0.1rem 0.5rem;
+      font-size: 0.7rem;
+      font-weight: 500;
+    }
+    .chapter-description {
+      font-size: 1.1rem;
+      color: var(--color-muted-foreground, var(--color-foreground));
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+    .attachments {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .attachment-link {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--color-border);
+      background: var(--color-card, var(--color-background));
+      font-size: 0.85rem;
+      color: var(--color-foreground);
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+    .attachment-link:hover {
+      background: color-mix(in oklch, var(--color-foreground) 4%, var(--color-background));
+    }
+    .license-footer {
+      margin-top: 2.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--color-border);
+      font-size: 0.78rem;
+      color: var(--color-muted-foreground, var(--color-foreground));
+    }
+    .license-footer a {
+      color: var(--color-primary);
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .license-footer a:hover { text-decoration: underline; }
+    .ai-license {
+      margin-bottom: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.375rem;
+      background: color-mix(in oklch, var(--color-foreground) 3%, var(--color-background));
+      font-size: 0.8rem;
+    }
+    .learning-objectives {
+      border-radius: 0.5rem;
+      border: 1px solid var(--color-border);
+      padding: 1.25rem;
+      margin: 1.5rem 0;
+    }
+    .learning-objectives h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin: 0 0 0.75rem 0;
+    }
+    .learning-objectives ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .learning-objectives li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      color: var(--color-muted-foreground, var(--color-foreground));
+      margin-bottom: 0.4rem;
+    }
+    .learning-objectives li::before {
+      content: '';
+      display: inline-block;
+      width: 0.4rem;
+      height: 0.4rem;
+      border-radius: 50%;
+      background: var(--color-primary);
+      margin-top: 0.55rem;
+      flex-shrink: 0;
+    }
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--color-border);
+      margin: 1.5rem 0;
+    }
+
+    /* Embed / iframe responsive wrappers */
+    .embed-wrap { margin: 1.5rem 0; }
+    .embed-responsive {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 0.5rem;
+    }
+    .embed-responsive iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border: none;
+    }
+    .embed-slides { padding-bottom: 60%; }
+    .embed-caption {
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--color-muted-foreground, #64748b);
+      text-align: center;
+    }
+    .embed-caption .credit { font-style: italic; }
+
+    /* Image figures */
+    .image-figure {
+      margin: 1.5rem 0;
+      text-align: center;
+    }
+    .image-figure img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 0.5rem;
+    }
+    .image-figure figcaption {
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--color-muted-foreground, #64748b);
+    }
+    .image-figure figcaption .credit { font-style: italic; }
+
+    /* Callouts / admonitions */
+    .callout {
+      margin: 1.5rem 0;
+      padding: 1rem 1.25rem;
+      border-left: 4px solid var(--color-primary, #3b82f6);
+      border-radius: 0.5rem;
+      background: var(--color-muted, #f1f5f9);
+    }
+    .callout-title {
+      margin: 0 0 0.5rem;
+      font-size: 0.95rem;
+    }
+    .callout p { margin: 0.25rem 0; }
+    .callout-warning { border-left-color: #f59e0b; background: #fefce8; }
+    .callout-danger  { border-left-color: #ef4444; background: #fef2f2; }
+    .callout-tip     { border-left-color: #10b981; background: #ecfdf5; }
+    .callout-definition { border-left-color: #8b5cf6; background: #f5f3ff; }
+    .callout-objective  { border-left-color: #06b6d4; background: #ecfeff; }
+
+    /* 3D model placeholder */
+    .threed-placeholder {
+      padding: 2rem;
+      text-align: center;
+      background: var(--color-muted, #f1f5f9);
+      border-radius: 0.75rem;
+      border: 2px dashed var(--color-border, #e2e8f0);
+    }
+    .threed-placeholder a {
+      color: var(--color-primary, #3b82f6);
+      font-weight: 600;
+    }
+
+    /* Rubric tables */
+    .rubric-table-wrap {
+      margin: 1.5rem 0;
+      padding: 1.25rem;
+      border: 1px solid var(--color-border, #e2e8f0);
+      border-radius: 0.5rem;
+    }
+    .rubric-heading {
+      text-transform: uppercase;
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin: 0 0 0.25rem;
+    }
+    .rubric-description {
+      font-size: 0.9rem;
+      color: var(--color-muted-foreground, #64748b);
+      margin: 0.25rem 0 1rem;
+    }
+    .rubric-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .rubric-table th,
+    .rubric-table td {
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--color-border, #e2e8f0);
+      text-align: left;
+    }
+    .rubric-table th {
+      font-weight: 600;
+      background: var(--color-muted, #f8fafc);
+    }
+    .rubric-criterion {
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .content { padding: 1.5rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <nav class="sidebar">
+      <h2>Getting Started with 3D Animation</h2>
+      <div class="section-heading depth-0">Chapter 1: Introduction</div>
+      <a href="introduction-getting-started.html" class="depth-1">Getting Started in 3D Animation</a>
+      <a href="introduction-career-development.html" class="depth-1">Career Development in 3D</a>
+      <div class="section-heading depth-0">Chapter 2: Fundamentals</div>
+      <a href="fundamentals-3d-modeling-fundamentals.html" class="depth-1">3D Modeling Fundamentals: A fundamental shift in how we do things virtually using computers.</a>
+      <a href="fundamentals-3d-modeling-fundamentals-introduction-to-modeling.html" class="depth-2">Introduction to Modeling</a>
+      <a href="fundamentals-3d-modeling-fundamentals-modeling-the-airline-chair.html" class="depth-2">Modeling the Airline Chair</a>
+      <a href="fundamentals-3d-modeling-fundamentals-introduction-to-texturing.html" class="depth-2">Introduction to Texturing</a>
+      <a href="fundamentals-3d-modeling-fundamentals-texturing-the-airline-chair.html" class="depth-2">Texturing the Airline Chair</a>
+      <a href="fundamentals-3d-modeling-fundamentals-introduction-to-cameras-lighting-and-rendering.html" class="depth-2">Introduction to Cameras, Lighting, and Rendering</a>
+      <a href="fundamentals-3d-modeling-fundamentals-lighting-and-rendering-the-airline-chair.html" class="depth-2">Lighting and Rendering the Airline Chair</a>
+      <a href="fundamentals-3d-modeling-fundamentals-you-don-t-see-that-everyday-objects.html" class="depth-2">You don't see that everyday objects</a>
+      <a href="fundamentals-animation-principles.html" class="depth-1">Animation Principles</a>
+      <a href="fundamentals-modeling.html" class="depth-1 active">3D Modeling Fundamentals</a>
+      <a href="fundamentals-modeling-introduction-to-modeling.html" class="depth-2">Introduction to Modeling</a>
+      <a href="fundamentals-modeling-modeling-the-airline-chair.html" class="depth-2">Modeling the Airline Chair</a>
+      <a href="fundamentals-modeling-introduction-to-texturing.html" class="depth-2">Introduction to Texturing</a>
+      <a href="fundamentals-modeling-texturing-the-airline-chair.html" class="depth-2">Texturing the Airline Chair</a>
+      <a href="fundamentals-modeling-introduction-to-cameras-lighting-and-rendering.html" class="depth-2">Introduction to Cameras, Lighting, and Rendering</a>
+      <a href="fundamentals-modeling-lighting-and-rendering-the-airline-chair.html" class="depth-2">Lighting and Rendering the Airline Chair</a>
+      <a href="fundamentals-modeling-you-don-t-see-that-everyday-objects.html" class="depth-2">You don't see that everyday objects</a>
+      <a href="fundamentals-drawing.html" class="depth-1">Drawing for 3D Design</a>
+      <div class="section-heading depth-0">Chapter 3: Intermediate Skills</div>
+      <a href="intermediate-rigging.html" class="depth-1">Character Rigging</a>
+      <a href="intermediate-constraints.html" class="depth-1">Constraints and Animation Controls</a>
+      <a href="intermediate-deformers.html" class="depth-1">Deformers and Shape Keys</a>
+      <a href="intermediate-texturing-and-uv-mapping.html" class="depth-1">Texturing and UV Mapping</a>
+      <a href="intermediate-texturing-and-uv-mapping-introduction-to-texturing.html" class="depth-2">Introduction to Texturing</a>
+      <div class="section-heading depth-0">Chapter 4: Advanced Topics</div>
+      <a href="advanced-sculpting.html" class="depth-1">Digital Sculpting</a>
+      <a href="advanced-camera.html" class="depth-1">Camera Composition</a>
+      <a href="advanced-environment.html" class="depth-1">Environment Design for Realtime</a>
+      <div class="section-heading depth-0">Chapter 5: Resources</div>
+      <a href="resources-communities.html" class="depth-1">3D Communities</a>
+    </nav>
+    <div class="content-area">
+      <div class="content">
+        <h1>3D Modeling Fundamentals</h1>
+<div class="meta-row"><span class="meta-date">January 12, 2026</span></div>
+<p class="chapter-description">Master the fundamentals of 3D modeling including polygon modeling techniques, mesh topology, and efficient modeling workflows.</p>
+<p>Learn the core principles and techniques of 3D modeling, focusing on polygon modeling methods that form the foundation for all 3D content creation.</p>
+<div class="license-footer"><p>This content is licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> by <a href="https://michaelcollins.xyz" target="_blank" rel="noopener noreferrer">Michael Collins</a>.</p></div>
+        <div class="page-nav">
+          <a href="fundamentals-animation-principles.html" class="nav-link prev">&larr; Animation Principles</a>
+          <a href="fundamentals-modeling-introduction-to-modeling.html" class="nav-link next">Introduction to Modeling &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
